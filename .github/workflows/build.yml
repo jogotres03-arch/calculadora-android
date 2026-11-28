@@ -1,0 +1,169 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:  # Permite build manual na aba Actions
+
+permissions:
+  contents: write  # Para criar releases
+  packages: read
+
+jobs:
+  build:
+    name: Build APK (${{ matrix.arch }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64-v8a, armeabi-v7a]
+        # Inclua x86_64 se quiser testar em emulador desktop
+        # x86_64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            git zip unzip openjdk-17-jdk \
+            build-essential libssl-dev libffi-dev python3-dev \
+            libsqlite3-dev libbz2-dev zlib1g-dev libncurses5-dev \
+            libgdbm-dev libnss3-dev libreadline-dev \
+            wget curl llvm libxml2-dev libxslt1-dev
+
+      - name: Install Buildozer & Cython
+        run: |
+          pip install --upgrade pip setuptools wheel
+          pip install buildozer cython
+
+      - name: Cache Buildozer
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.buildozer
+            ~/.cache/pip
+          key: buildozer-${{ runner.os }}-${{ matrix.arch }}-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            buildozer-${{ runner.os }}-${{ matrix.arch }}-
+
+      - name: Configure buildozer.spec for architecture
+        run: |
+          # Ajustar arquitetura alvo
+          sed -i "s/android.archs = .*/android.archs = ${{ matrix.arch }}/" buildozer.spec
+          cat buildozer.spec | grep android.archs
+
+      - name: Build Debug APK
+        run: |
+          buildozer -v android debug
+        env:
+          # Aceitar licenças SDK automaticamente
+          ANDROID_SDK_ROOT: /opt/android-sdk
+          ANDROID_NDK_ROOT: /opt/android-ndk
+
+      - name: Find APK
+        id: find_apk
+        run: |
+          APK_PATH=$(find bin -name "*.apk" -type f | head -1)
+          echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
+          echo "Found APK: $APK_PATH"
+          ls -la bin/
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: calculadora-apk-${{ matrix.arch }}
+          path: ${{ steps.find_apk.outputs.apk_path }}
+          retention-days: 30
+
+      - name: Create Release (apenas tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Calculadora v${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          body: |
+            ## Calculadora Android v${{ github.ref_name }}
+            
+            APKs compilados para arquitetura **${{ matrix.arch }}**.
+            
+            ### Instalação
+            1. Baixe o APK correspondente à arquitetura do seu dispositivo
+            2. Ative "Fontes desconhecidas" nas configurações de segurança
+            3. Instale o APK
+            
+            ### Arquiteturas
+            - `arm64-v8a` - Dispositivos modernos (2017+)
+            - `armeabi-v7a` - Dispositivos antigos (32-bit)
+          draft: false
+          prerelease: false
+          files: ${{ steps.find_apk.outputs.apk_path }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Job para combinar artefatos e criar release universal (opcional)
+  release:
+    name: Create Universal Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all APKs
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: calculadora-apk-*
+          merge-multiple: false
+
+      - name: List artifacts
+        run: |
+          find artifacts -name "*.apk" -type f
+          ls -la artifacts/
+
+      - name: Create combined release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Calculadora v${{ github.ref_name }} (Todas arquiteturas)
+          tag_name: ${{ github.ref_name }}
+          body: |
+            ## Calculadora Android v${{ github.ref_name }}
+            
+            **APKs para todas as arquiteturas:**
+            
+            | Arquitetura | Dispositivos |
+            |-------------|--------------|
+            | `arm64-v8a` | Modernos (2017+) - 64-bit |
+            | `armeabi-v7a` | Antigos (32-bit) |
+            
+            ### Como instalar
+            1. Baixe o APK para sua arquitetura
+            2. No Android: Configurações > Segurança > Fontes desconhecidas ✅
+            3. Abra o arquivo baixado e instale
+            
+            ### Verificar arquitetura do seu dispositivo
+            - App: **CPU-Z** ou **AIDA64** > aba "CPU" > "Architecture"
+            - Ou terminal: `adb shell getprop ro.product.cpu.abi`
+          files: |
+            artifacts/calculadora-apk-arm64-v8a/*.apk
+            artifacts/calculadora-apk-armeabi-v7a/*.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

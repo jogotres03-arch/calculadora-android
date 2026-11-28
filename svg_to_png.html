@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>SVG para PNG - Calculadora Android</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #eee;
+        }
+        h1 { text-align: center; color: #FF9500; }
+        .card {
+            background: #252540;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .card h2 { color: #FF9500; margin-top: 0; }
+        canvas { 
+            border: 2px solid #333; 
+            border-radius: 8px; 
+            background: #1a1a2e;
+            max-width: 100%;
+            height: auto;
+        }
+        button {
+            background: linear-gradient(135deg, #FF9500, #FF6B00);
+            color: #1a1a2e;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 8px 10px 0;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,149,0,0.4); }
+        button:active { transform: translateY(0); }
+        .info { color: #aaa; font-size: 14px; margin-top: 10px; }
+        .checklist { 
+            background: #1e1e3a; 
+            padding: 20px; 
+            border-radius: 12px; 
+            margin: 20px 0; 
+        }
+        .checklist h3 { color: #FF9500; margin-top: 0; }
+        .checklist li { margin: 10px 0; }
+        .done { color: #4CAF50; }
+        .pending { color: #FF9500; }
+    </style>
+</head>
+<body>
+    <h1>📱 Gerar Assets PNG para Android</h1>
+    <p style="text-align:center; color:#aaa;">Converta os SVGs para PNG (ícone 512x512 e presplash 1080x1920)</p>
+
+    <div class="checklist">
+        <h3>✅ Checklist antes do build</h3>
+        <ul>
+            <li><span class="pending">☐</span> icon.png (512×512) na raiz do projeto</li>
+            <li><span class="pending">☐</span> presplash.png (1080×1920) na raiz do projeto</li>
+            <li><span class="pending">☐</span> main.py, buildozer.spec, .github/workflows/build.yml commitados</li>
+            <li><span class="pending">☐</span> Push para GitHub → Actions roda automaticamente</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>🎯 Ícone do App (512×512)</h2>
+        <p>Usado na Play Store, launcher, configurações.</p>
+        <canvas id="iconCanvas" width="512" height="512"></canvas>
+        <br>
+        <button onclick="saveCanvas('iconCanvas', 'icon.png')">💾 Baixar icon.png</button>
+        <button onclick="loadSVG('iconCanvas', 'icon.svg', 512, 512)">🔄 Recarregar SVG</button>
+        <p class="info">Clique em "Baixar icon.png" e salve na pasta <code>android_calculator/</code></p>
+    </div>
+
+    <div class="card">
+        <h2>🖼️ Presplash / Splash Screen (1080×1920)</h2>
+        <p>Tela de carregamento ao abrir o app (portrait).</p>
+        <canvas id="splashCanvas" width="540" height="960" style="max-width: 540px;"></canvas>
+        <br>
+        <button onclick="saveCanvas('splashCanvas', 'presplash.png')">💾 Baixar presplash.png</button>
+        <button onclick="loadSVG('splashCanvas', 'presplash.svg', 1080, 1920)">🔄 Recarregar SVG</button>
+        <p class="info">Renderizado em 50% para caber na tela. O download será 1080×1920.</p>
+    </div>
+
+    <script>
+        // Carregar SVGs automaticamente
+        window.onload = () => {
+            loadSVG('iconCanvas', 'icon.svg', 512, 512);
+            loadSVG('splashCanvas', 'presplash.svg', 1080, 1920);
+        };
+
+        async function loadSVG(canvasId, svgFile, w, h) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            
+            try {
+                const response = await fetch(svgFile);
+                const svgText = await response.text();
+                
+                // Criar imagem a partir do SVG
+                const img = new Image();
+                const svgBlob = new Blob([svgText], {type: 'image/svg+xml'});
+                const url = URL.createObjectURL(svgBlob);
+                
+                img.onload = () => {
+                    // Desenhar em canvas na resolução alvo
+                    const tempCanvas = document.createElement('canvas');
+                    tempCanvas.width = w;
+                    tempCanvas.height = h;
+                    const tempCtx = tempCanvas.getContext('2d');
+                    tempCtx.drawImage(img, 0, 0, w, h);
+                    
+                    // Desenhar no canvas visível (escalado para caber)
+                    const scale = Math.min(canvas.width / w, canvas.height / h);
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(tempCanvas, 0, 0, canvas.width, canvas.height);
+                    
+                    URL.revokeObjectURL(url);
+                };
+                img.src = url;
+            } catch (e) {
+                console.error('Erro ao carregar SVG:', e);
+                drawFallback(ctx, canvas, canvasId);
+            }
+        }
+
+        function drawFallback(ctx, canvas, id) {
+            ctx.fillStyle = '#1C1C1E';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#FF9500';
+            ctx.font = 'bold 24px system-ui';
+            ctx.textAlign = 'center';
+            ctx.fillText(id === 'iconCanvas' ? 'icon.svg não encontrado' : 'presplash.svg não encontrado', 
+                         canvas.width/2, canvas.height/2);
+        }
+
+        function saveCanvas(canvasId, filename) {
+            const canvas = document.getElementById(canvasId);
+            const w = canvasId === 'iconCanvas' ? 512 : 1080;
+            const h = canvasId === 'iconCanvas' ? 512 : 1920;
+            
+            // Criar canvas na resolução final
+            const finalCanvas = document.createElement('canvas');
+            finalCanvas.width = w;
+            finalCanvas.height = h;
+            const ctx = finalCanvas.getContext('2d');
+            
+            // Recarregar SVG direto na resolução final
+            const svgFile = canvasId === 'iconCanvas' ? 'icon.svg' : 'presplash.svg';
+            loadSVGToCanvas(ctx, svgFile, w, h, () => {
+                finalCanvas.toBlob(blob => {
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = filename;
+                    a.click();
+                    URL.revokeObjectURL(a.href);
+                }, 'image/png');
+            });
+        }
+
+        function loadSVGToCanvas(ctx, svgFile, w, h, callback) {
+            fetch(svgFile)
+                .then(r => r.text())
+                .then(svgText => {
+                    const img = new Image();
+                    const svgBlob = new Blob([svgText], {type: 'image/svg+xml'});
+                    const url = URL.createObjectURL(svgBlob);
+                    img.onload = () => {
+                        ctx.drawImage(img, 0, 0, w, h);
+                        URL.revokeObjectURL(url);
+                        callback();
+                    };
+                    img.src = url;
+                })
+                .catch(e => {
+                    console.error(e);
+                    callback();
+                });
+        }
+    </script>
+</body>
+</html>
