@@ -48,7 +48,17 @@ jobs:
             libsqlite3-dev libbz2-dev zlib1g-dev libncurses5-dev \
             libgdbm-dev libnss3-dev libreadline-dev \
             wget curl llvm libxml2-dev libxslt1-dev \
-            autoconf=2.69 automake libtool
+            automake libtool
+          # Install autoconf 2.69 from source
+          cd /tmp
+          wget -q http://ftp.gnu.org/gnu/autoconf/autoconf-2.69.tar.gz
+          tar xzf autoconf-2.69.tar.gz
+          cd autoconf-2.69
+          ./configure --prefix=/usr/local
+          make -j$(nproc)
+          sudo make install
+          cd /
+          rm -rf /tmp/autoconf-2.69*
 
       - name: Install Buildozer & Cython
         run: |
@@ -163,5 +173,6 @@ jobs:
             artifacts/calculadora-apk-armeabi-v7a/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
 
 
