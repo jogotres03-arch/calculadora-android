@@ -117,7 +117,7 @@ android.build_tools_version = 34.0.0
 #android.skip_update = False
 
 # (bool) If True, then automatically accept SDK license
-#android.accept_sdk_license = False
+android.accept_sdk_license = True
 
 # (str) Android entry point, default is ok for Kivy-based app
 #android.entrypoint = org.kivy.android.PythonActivity
