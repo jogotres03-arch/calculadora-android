@@ -47,7 +47,8 @@ jobs:
             build-essential libssl-dev libffi-dev python3-dev \
             libsqlite3-dev libbz2-dev zlib1g-dev libncurses5-dev \
             libgdbm-dev libnss3-dev libreadline-dev \
-            wget curl llvm libxml2-dev libxslt1-dev
+            wget curl llvm libxml2-dev libxslt1-dev \
+            autoconf=2.69 automake libtool
 
       - name: Install Buildozer & Cython
         run: |
@@ -162,3 +163,4 @@ jobs:
             artifacts/calculadora-apk-armeabi-v7a/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
