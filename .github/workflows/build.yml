@@ -31,23 +31,21 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-          
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          
 
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y 
-            git zip unzip openjdk-17-jdk 
-            build-essential libssl-dev libffi-dev python3-dev 
-            libsqlite3-dev libbz2-dev zlib1g-dev libncurses5-dev 
-            libgdbm-dev libnss3-dev libreadline-dev 
-            wget curl llvm libxml2-dev libxslt1-dev 
+          sudo apt-get install -y \
+            git zip unzip openjdk-17-jdk \
+            build-essential libssl-dev libffi-dev python3-dev \
+            libsqlite3-dev libbz2-dev zlib1g-dev libncurses5-dev \
+            libgdbm-dev libnss3-dev libreadline-dev \
+            wget curl llvm libxml2-dev libxslt1-dev \
             automake
           # Install autoconf 2.69 from source
           cd /tmp
@@ -71,7 +69,7 @@ jobs:
           rm -rf /tmp/libtool-2.4.7*
           # Ensure macros are available for libffi build
           export ACLOCAL_PATH=/usr/local/share/aclocal:/usr/share/aclocal
-          export PATH=/usr/local/bin:
+          export PATH=/usr/local/bin:$PATH
 
       - name: Install Buildozer & Cython
         run: |
@@ -99,6 +97,8 @@ jobs:
         env:
           ANDROID_SDK_ROOT: /opt/android-sdk
           ANDROID_NDK_ROOT: /opt/android-ndk
+          ACLOCAL_PATH: /usr/local/share/aclocal:/usr/share/aclocal
+          PATH: /usr/local/bin:$PATH
 
       - name: Find APK
         id: find_apk
@@ -186,9 +186,3 @@ jobs:
             artifacts/calculadora-apk-armeabi-v7a/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-
-
-
-
-
