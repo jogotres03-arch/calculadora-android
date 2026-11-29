@@ -16,11 +16,16 @@ jobs:
   build:
     name: Build APK (${{ matrix.arch }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         arch: [arm64-v8a, armeabi-v7a]
+    env:
+      ACLOCAL_PATH: /usr/local/share/aclocal:/usr/share/aclocal
+      PATH: /usr/local/bin:$PATH
+      ANDROID_SDK_ROOT: /opt/android-sdk
+      ANDROID_NDK_ROOT: /opt/android-ndk
 
     steps:
       - name: Checkout repository
@@ -67,9 +72,6 @@ jobs:
           sudo make install
           cd /
           rm -rf /tmp/libtool-2.4.7*
-          # Ensure macros are available for libffi build
-          export ACLOCAL_PATH=/usr/local/share/aclocal:/usr/share/aclocal
-          export PATH=/usr/local/bin:$PATH
 
       - name: Install Buildozer & Cython
         run: |
@@ -94,11 +96,6 @@ jobs:
       - name: Build Debug APK
         run: |
           buildozer -v android debug
-        env:
-          ANDROID_SDK_ROOT: /opt/android-sdk
-          ANDROID_NDK_ROOT: /opt/android-ndk
-          ACLOCAL_PATH: /usr/local/share/aclocal:/usr/share/aclocal
-          PATH: /usr/local/bin:$PATH
 
       - name: Find APK
         id: find_apk
