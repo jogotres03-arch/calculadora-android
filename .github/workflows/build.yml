@@ -22,6 +22,8 @@ jobs:
       fail-fast: false
       matrix:
         arch: [arm64-v8a, armeabi-v7a]
+    permissions:
+      contents: read
     env:
       ACLOCAL_PATH: /usr/local/share/aclocal:/usr/share/aclocal
       PATH: /usr/local/bin:$PATH
