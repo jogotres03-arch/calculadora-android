@@ -118,6 +118,7 @@ android.build_tools_version = 34.0.0
 
 # (bool) If True, then automatically accept SDK license
 android.accept_sdk_license = True
+android.env = M4FLAGS=-m4_pattern_allow=LT_SYS_SYMBOL_USCORE
 
 # (str) Android entry point, default is ok for Kivy-based app
 #android.entrypoint = org.kivy.android.PythonActivity
