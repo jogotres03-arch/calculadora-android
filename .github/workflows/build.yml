@@ -32,6 +32,8 @@ jobs:
       ANDROID_NDK_ROOT: /opt/android-ndk
 
     steps:
+      - name: Ensure git and tar are installed
+        run: sudo apt-get update && sudo apt-get install -y git tar
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
