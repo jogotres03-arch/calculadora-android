@@ -31,6 +31,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -52,7 +54,7 @@ jobs:
             libsqlite3-dev libbz2-dev zlib1g-dev libncurses5-dev \
             libgdbm-dev libnss3-dev libreadline-dev \
             wget curl llvm libxml2-dev libxslt1-dev \
-            automake
+            automake tar
           # Install autoconf 2.69 from source
           cd /tmp
           wget -q http://ftp.gnu.org/gnu/autoconf/autoconf-2.69.tar.gz
