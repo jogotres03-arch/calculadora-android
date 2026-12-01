@@ -18,6 +18,9 @@ jobs:
     name: Build APK (${{ matrix.arch }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    container:
+      image: ubuntu:22.04
+      options: --user root
     strategy:
       fail-fast: false
       matrix:
