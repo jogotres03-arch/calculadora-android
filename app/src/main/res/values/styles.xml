@@ -1,0 +1,42 @@
+<resources>
+    <style name="BtnNumero">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_margin">6dp</item>
+        <item name="android:background">@drawable/btn_number_background</item>
+        <item name="android:textColor">@color/btn_number_text</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="BtnOperador">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_margin">6dp</item>
+        <item name="android:background">@drawable/btn_operator_background</item>
+        <item name="android:textColor">@color/btn_operator_text</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="BtnIgual">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_margin">6dp</item>
+        <item name="android:background">@drawable/btn_equal_background</item>
+        <item name="android:textColor">@color/btn_equal_text</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="BtnLimpar">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_margin">6dp</item>
+        <item name="android:background">@drawable/btn_clear_background</item>
+        <item name="android:textColor">@color/btn_clear_text</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

@@ -1,174 +1,102 @@
-# Calculadora Android (Kivy + Buildozer)
+# Calculadora Android (Kotlin)
 
-Versão mobile nativa da calculadora, construída com **Kivy** e compilada para Android via **Buildozer**.
+Uma calculadora simples e elegante para Android, desenvolvida em Kotlin com interface moderna.
 
-## 📱 Recursos
+## Funcionalidades
 
-- Interface touch-friendly otimizada para mobile
-- Tema escuro Material Design
-- Suporte a teclado físico (desktop)
-- Operações: + − × ÷, %, ±, C, backspace
-- Tratamento de erro (divisão por zero)
-- Orientação retrato fixa
-- Arquiteturas: arm64-v8a, armeabi-v7a
+- **Operações básicas**: Soma (+), Subtração (−), Multiplicação (×), Divisão (÷), Porcentagem (%)
+- **Interface responsiva** com GridLayout
+- **Tema escuro** elegante com cores personalizadas
+- **Feedback visual** nos botões (estado pressionado)
+- **Tratamento de erros**: Divisão por zero exibe "Erro"
+- **Formatação inteligente**: Remove zeros desnecessários (ex: 5.0 → 5)
 
----
+## Estrutura do Projeto
 
-## 🛠️ Desenvolvimento Local
+```
+calculadora-android/
+├── app/
+│   ├── src/main/
+│   │   ├── java/com/exemplo/calculadora/
+│   │   │   └── MainActivity.kt          # Lógica principal
+│   │   ├── res/
+│   │   │   ├── layout/
+│   │   │   │   └── activity_main.xml    # Layout da interface
+│   │   │   ├── values/
+│   │   │   │   ├── colors.xml           # Paleta de cores
+│   │   │   │   ├── strings.xml          # Strings
+│   │   │   │   ├── styles.xml           # Estilos dos botões
+│   │   │   │   └── themes.xml           # Tema da aplicação
+│   │   │   └── drawable/
+│   │   │       ├── display_background.xml
+│   │   │       ├── btn_number_background.xml
+│   │   │       ├── btn_operator_background.xml
+│   │   │       ├── btn_equal_background.xml
+│   │   │       └── btn_clear_background.xml
+│   │   └── AndroidManifest.xml
+│   ├── build.gradle.kts
+│   └── proguard-rules.pro
+├── build.gradle.kts
+├── settings.gradle.kts
+├── gradle.properties
+├── gradlew
+├── gradlew.bat
+└── README.md
+```
+
+## Como Executar
 
 ### Pré-requisitos
+- **Android Studio** (recomendado) ou **JDK 17+** + **Android SDK**
+- **Gradle 8.4+** (incluído via wrapper)
 
-**Linux (Ubuntu/Debian) - Recomendado:**
+### Opção 1: Android Studio (Recomendado)
+1. Abra o Android Studio
+2. Selecione "Open an Existing Project"
+3. Navegue até a pasta `calculadora-android`
+4. Aguarde o Gradle sincronizar
+5. Conecte um dispositivo Android ou inicie um emulador
+6. Clique em **Run** (▶️) ou pressione `Shift + F10`
+
+### Opção 2: Linha de Comando
 ```bash
-# Instalar dependências do Buildozer
-sudo apt update
-sudo apt install -y git zip unzip openjdk-17-jdk python3-pip \
-    build-essential libssl-dev libffi-dev python3-dev \
-    libsqlite3-dev libbz2-dev zlib1g-dev libncurses5-dev \
-    libgdbm-dev libnss3-dev libreadline-dev libsqlite3-dev \
-    wget curl llvm libxml2-dev libxslt1-dev
+# Linux/macOS
+cd calculadora-android
+./gradlew installDebug
 
-# Instalar Buildozer
-pip3 install --user buildozer cython
-
-# Adicionar ao PATH
-export PATH="$HOME/.local/bin:$PATH"
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
+# Windows
+cd calculadora-android
+gradlew.bat installDebug
 ```
 
-**Windows:** Use **WSL2 (Ubuntu)** - o Buildozer não roda nativamente no Windows.
-
-**macOS:**
+### Opção 3: Gerar APK
 ```bash
-brew install openjdk@17 python3
-pip3 install buildozer cython
+# Debug APK
+./gradlew assembleDebug
+
+# Release APK (não assinado)
+./gradlew assembleRelease
 ```
+O APK será gerado em: `app/build/outputs/apk/debug/app-debug.apk`
 
-### Testar no Desktop
-```bash
-cd android_calculator
-pip3 install kivy
-python3 main.py
-```
+## Tecnologias Utilizadas
 
-### Build Local (APK)
-```bash
-cd android_calculator
-buildozer -v android debug
-# APK gerado em: ./bin/calculadora-1.0.0-armeabi-v7a-debug.apk
-```
+- **Kotlin** - Linguagem principal
+- **Android SDK** - API 24+ (Android 7.0 Nougat)
+- **Material Components** - Componentes de UI
+- **ConstraintLayout + GridLayout** - Layout responsivo
+- **View Binding** - Acesso seguro às views
 
-### Build Release (para Play Store)
-```bash
-# Gerar keystore (faça isso UMA vez)
-keytool -genkey -v -keystore my-release-key.keystore \
-    -alias calculadora -keyalg RSA -keysize 2048 -validity 10000
+## Capturas de Tela
 
-# Editar buildozer.spec com as credenciais do keystore
-# android.keystore_path = my-release-key.keystore
-# android.keystore_password = sua_senha
-# android.key_alias = calculadora
-# android.key_password = sua_senha
+A calculadora possui:
+- Display escuro com texto verde neon (estilo terminal)
+- Botões numéricos em cinza escuro
+- Botões de operadores em roxo/azul
+- Botão de igual em verde
+- Botão limpar em vermelho
+- Animações de pressionamento suaves
 
-buildozer -v android release
-```
+## Licença
 
----
-
-## ☁️ Build Automático via GitHub Actions (Recomendado)
-
-**Não precisa de Linux local!** O GitHub compila para você.
-
-### 1. Criar repositório no GitHub
-```bash
-git init
-git add .
-git commit -m "Calculadora Kivy inicial"
-git branch -M main
-git remote add origin https://github.com/SEU_USUARIO/calculadora-android.git
-git push -u origin main
-```
-
-### 2. Ativar GitHub Actions
-Vá em **Settings > Actions > General** e marque:
-- ☑️ Allow all actions and reusable workflows
-- ☑️ Allow GitHub Actions to create and approve pull requests
-
-### 3. Push para disparar build
-```bash
-git push
-```
-O workflow `.github/workflows/build.yml` vai:
-1. ✅ Baixar dependências
-2. 🔨 Compilar APK debug
-3. 📦 Publicar como **Artifact** (download na aba Actions)
-4. 🏷️ Criar **Release** automático em tags `v*`
-
-### 4. Baixar APK
-- **Actions** → clique no run → **Artifacts** → `calculadora-apk`
-- Ou **Releases** → Assets → `calculadora-1.0.0-arm64-v8a-debug.apk`
-
----
-
-## 📂 Estrutura do Projeto
-
-```
-android_calculator/
-├── main.py              # App principal (Kivy + KV language)
-├── buildozer.spec       # Configuração do Buildozer
-├── icon.png             # Ícone do app (512x512)
-├── presplash.png        # Tela de carregamento (320x480+)
-├── .github/
-│   └── workflows/
-│       └── build.yml    # GitHub Actions workflow
-└── README.md            # Este arquivo
-```
-
----
-
-## 🎨 Personalização
-
-### Ícone e Splash Screen
-Substitua `icon.png` (512x512) e `presplash.png` (mínimo 320x480).
-
-### Cores/Tema
-Edite as propriedades `bg_color` / `bg_color_down` nas classes de botão no `main.py`:
-```python
-<NumberButton@CalcButton>:
-    bg_color: 0.2, 0.2, 0.2, 1      # RGBA 0-1
-    bg_color_down: 0.29, 0.29, 0.29, 1
-```
-
-### Permissões Android
-Adicione em `buildozer.spec`:
-```ini
-android.permissions = INTERNET, ACCESS_NETWORK_STATE, VIBRATE
-```
-
----
-
-## 🐛 Troubleshooting
-
-| Problema | Solução |
-|----------|---------|
-| `buildozer: command not found` | `export PATH="$HOME/.local/bin:$PATH"` |
-| `Java version mismatch` | Use JDK 17 (`openjdk-17-jdk`) |
-| `SDK license not accepted` | `android.accept_sdk_license = True` no spec |
-| Build falha no GitHub | Verifique logs na aba **Actions** |
-| APK não instala | Ative "Fontes desconhecidas" no Android |
-
----
-
-## 📄 Licença
-
-MIT - Use livremente.
-
----
-
-## 🔗 Links Úteis
-
-- [Kivy Documentation](https://kivy.org/doc/stable/)
-- [Buildozer Documentation](https://buildozer.readthedocs.io/)
-- [GitHub Actions for Android](https://docs.github.com/actions/use-cases-and-examples/building-and-testing/building-and-testing-android)
-- [Material Design Colors](https://material.io/design/color/)
+Este projeto é de uso livre para fins educacionais.
